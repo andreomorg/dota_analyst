@@ -1,5 +1,5 @@
 using System.Text.Json;
-using DotaAnalyst.Infrastructure.Coaching;
+using DotaAnalyst.Infrastructure.ReplayParser;
 using DotaAnalyst.Infrastructure.ReplayParser;
 
 namespace DotaAnalyst.Tests.Infrastructure;
@@ -8,7 +8,7 @@ public class ReplayParserFactsTests
 {
     private static ReplayParserMatchResponse Read(string sections) => JsonSerializer.Deserialize<ReplayParserMatchResponse>($$"""
         { "players": [{ "player":0,"heroId":1 }, { "player":5,"heroId":6 }], {{sections}} }
-        """, CoachingJson.Options)!;
+        """, ReplayJson.Options)!;
 
     [Fact]
     public void Objectives_DeduplicateLegacy_AndPreserveUnknownAlive()
@@ -73,7 +73,7 @@ public class ReplayParserFactsTests
     private static ReplayParserMatchResponse WithFinals(string first, string second, string items = "") =>
         JsonSerializer.Deserialize<ReplayParserMatchResponse>($$"""
             { "players": [{ "player":0,"heroId":1,"final":{{first}} }, { "player":5,"heroId":6,"final":{{second}} }] {{items}} }
-            """, CoachingJson.Options)!;
+            """, ReplayJson.Options)!;
 
     [Fact]
     public void FinalStats_AndItems_ForEveryHero()

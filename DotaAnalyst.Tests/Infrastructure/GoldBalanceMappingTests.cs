@@ -1,5 +1,5 @@
-using System.Text.Json;
-using DotaAnalyst.Infrastructure.Coaching;
+﻿using System.Text.Json;
+using DotaAnalyst.Infrastructure.ReplayParser;
 using DotaAnalyst.Infrastructure.ReplayParser;
 
 namespace DotaAnalyst.Tests.Infrastructure;
@@ -10,7 +10,7 @@ public class GoldBalanceMappingTests
     {
         var response = JsonSerializer.Deserialize<ReplayParserMatchResponse>($$"""
             { "players": [{ "player":0,"heroId":1 }], "timelines": { {{family}} } }
-            """, CoachingJson.Options)!;
+            """, ReplayJson.Options)!;
         return ReplayParserMappings.ReadFacts(response);
     }
 

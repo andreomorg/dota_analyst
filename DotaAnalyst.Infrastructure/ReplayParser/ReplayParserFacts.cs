@@ -79,7 +79,7 @@ internal static partial class ReplayParserMappings
             return entries.Select(p =>
             {
                 var f = p!.Final is { ValueKind: JsonValueKind.Object } block
-                    ? block.Deserialize<ReplayParserPlayerFinal>(DotaAnalyst.Infrastructure.Coaching.CoachingJson.Options)!
+                    ? block.Deserialize<ReplayParserPlayerFinal>(ReplayJson.Options)!
                     : throw Missing("players.final");
                 int N(int? value, string name) => value is >= 0 ? value.Value : throw Missing("players.final." + name);
                 double D(double? value, string name) => value is { } number && double.IsFinite(number) && number >= 0 ? number : throw Missing("players.final." + name);
@@ -218,7 +218,7 @@ internal static partial class ReplayParserMappings
     private static Team? FactTeam(string? raw) => raw switch { "radiant" => Team.Radiant, "dire" => Team.Dire, _ => null };
     private static List<T?>? FactObjects<T>(JsonElement? value) where T : class
     {
-        return FactElements(value)?.Select(entry => entry.Deserialize<T>(DotaAnalyst.Infrastructure.Coaching.CoachingJson.Options)).ToList();
+        return FactElements(value)?.Select(entry => entry.Deserialize<T>(ReplayJson.Options)).ToList();
     }
     private static List<JsonElement>? FactElements(JsonElement? value) => value is null || value.Value.ValueKind == JsonValueKind.Null
         ? null : value.Value.ValueKind == JsonValueKind.Array ? value.Value.EnumerateArray().ToList()

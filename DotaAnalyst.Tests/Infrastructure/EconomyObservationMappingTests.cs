@@ -1,5 +1,5 @@
 using System.Text.Json;
-using DotaAnalyst.Infrastructure.Coaching;
+using DotaAnalyst.Infrastructure.ReplayParser;
 using DotaAnalyst.Infrastructure.ReplayParser;
 
 namespace DotaAnalyst.Tests.Infrastructure;
@@ -9,7 +9,7 @@ public class EconomyObservationMappingTests
     private static DotaAnalyst.Domain.Replays.ReplayAdditionalFacts Read(string timelines) => ReplayParserMappings.ReadFacts(
         JsonSerializer.Deserialize<ReplayParserMatchResponse>($$"""
             {"players":[{"player":0,"heroId":1}],"timelines":{{timelines}}}
-            """, CoachingJson.Options)!);
+            """, ReplayJson.Options)!);
     [Fact]
     public void ReadsLiveResourcesCounterAndStateWithoutInferringFinalPrice()
     {

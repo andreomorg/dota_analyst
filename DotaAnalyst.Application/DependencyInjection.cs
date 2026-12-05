@@ -1,8 +1,6 @@
 using DotaAnalyst.Application.Abstractions;
 using DotaAnalyst.Application.Baseline;
-using DotaAnalyst.Application.Coaching;
 using DotaAnalyst.Application.Matches;
-using DotaAnalyst.Application.Models;
 using DotaAnalyst.Application.Players;
 using DotaAnalyst.Application.Replays;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,21 +17,13 @@ public static class DependencyInjection
 
         services.AddScoped<DotaAnalyst.Application.Catalogs.GetHeroKitHandler>();
         services.AddScoped<DotaAnalyst.Application.Catalogs.GetHeroProfileHandler>();
-        services.AddScoped<DotaAnalyst.Application.Heroes.GetHeroStateHandler>();
         services.AddScoped<DotaAnalyst.Application.Catalogs.GetItemHandler>();
         services.AddScoped<GetRecentMatchesHandler>();
-        services.AddScoped<ReviewCoachingHandler>();
-        services.AddScoped<GetSituatedDecisionsHandler>();
-        services.AddScoped<GameCatalogLoader>();
-        services.AddScoped<GetModelSamplesHandler>();
-        services.AddScoped<GetPositionEstimatesHandler>();
-        services.AddScoped<MeasureVisionHandler>();
-        services.AddScoped<GetReplayFactsHandler>();
         services.AddScoped<GetMatchAnalysisHandler>();
         services.AddScoped<GetUserProfileHandler>();
         // Used by the background worker that empties the replay parse queue (Infrastructure), one scope per replay.
         services.AddScoped<ParseReplayHandler>();
-        // The local re-parse for the prediction models (internal route).
+        // The local re-parse for replay documents (internal maintenance route).
         services.AddScoped<RefreshReplayHandler>();
         // Used by the comparison base collector (Infrastructure, only when Collector:Enabled), one scope per step.
         services.AddScoped<CollectBaselineHandler>();

@@ -8,40 +8,10 @@ using DotaAnalyst.Domain.Stats;
 
 namespace DotaAnalyst.Infrastructure.ReplayParser;
 
-// What the heroes did (ReplayActivity), what the metrics need from it, and the model sections check.
+// What the heroes did (ReplayActivity) and what the metrics need from it.
 internal static partial class ReplayParserMappings
 {
-    // Whether the document has every section the prediction models read (added on 20/10/2026): vitals next to the
-    // positions, waves, combat buckets, inventory changes and cooldowns. Older documents are parsed again to get them.
-    // 21/10/2026 (X1/X2/X4): also day/night, combat attributes next to the positions, hero hits, creep kills and the
-    // debuffs. The orders (X3) are not required: a replay may lack them (the field is then left out), so they can't
-    // mark a document as old. X8/X16: the buffs and the wave sizes too (a lane without creeps has no sizes).
-    internal static bool HasModelSections(ReplayParserMatchResponse response) =>
-        response.Timelines?.Positions is { Count: > 0 } positions && positions.All(entry => entry?.Vitals is not null && entry.Stats is not null)
-        // W1/W2: wave strength next to the sizes, the off-lane creeps (always written, [] when none) and the lane creep
-        // deaths.
-        && response.Timelines.Waves is { } waves
-        && waves.All(lane => lane?.Fronts is not { Count: > 0 }
-            || (lane.Sizes is not null && lane.Strength is not null && lane.Composition is not null))
-        // X25/X26: gold/XP by reason and runes on the map (pings and ability targets may be empty: not required).
-        && response.Combat?.Economy is { Count: > 0 } && response.Objectives?.RunesOnMap is { Count: > 0 }
-        // X28/X30: couriers and typed damage (some player always has it).
-        && response.Timelines.Couriers is { Count: > 0 }
-        && response.Combat.Buckets is { } typedBuckets && typedBuckets.Any(entry => entry?.ByType is not null)
-        // W3/W6: neutral camps and creep hits on heroes.
-        && response.Objectives?.NeutralCamps is { Count: > 0 } && response.Timelines.CreepHeroDamage is { Count: > 0 }
-        && response.Timelines.OffLaneCreeps is not null
-        && response.Combat?.LaneCreepDeaths is { Count: > 0 }
-        && response.Timelines.DayNight is not null && response.Combat?.Buckets is not null
-        && response.Combat.HeroHits is not null && response.Combat.CreepKills is not null && response.Combat.Debuffs is not null
-        && response.Combat.Buffs is not null
-        // X15/X15b: building health, with positions.
-        && response.Objectives?.BuildingHealth is { Count: > 0 } buildings && buildings.All(entry => entry?.X is not null && entry.Y is not null)
-        && response.Items?.Slots is not null && response.Items.Cooldowns is not null && response.Abilities?.Cooldowns is not null
-        // N2: neutral crafts and Madstones (always present in a new document, [] when nothing happened).
-        && response.Items.NeutralCrafts is not null && response.Timelines.Madstones is not null;
-
-    // Smokes and item/ability uses, for the prediction models' samples only (never saved with the analysis). Null when
+    // Smokes and item/ability uses, for the match statistics (never saved with the analysis). Null when
     // the document lacks one of the three sections: unknown activity is not "nothing was used".
     internal static ReplayActivity? ReadActivity(ReplayParserMatchResponse response)
     {
@@ -276,7 +246,7 @@ internal static partial class ReplayParserMappings
         foreach (var player in players)
         {
             if (player is not { HeroId: { } heroId, Final: { ValueKind: JsonValueKind.Object } block }
-                || block.Deserialize<ReplayParserPlayerFinal>(Coaching.CoachingJson.Options) is not
+                || block.Deserialize<ReplayParserPlayerFinal>(ReplayJson.Options) is not
                 {
                     BountyRunes: >= 0 and var bounty, PowerRunes: >= 0 and var power, WaterRunes: >= 0 and var water,
                     WisdomShrinesTaken: >= 0 and var wisdom, LotusesTaken: >= 0 and var lotuses, WatchersTaken: >= 0 and var watchers,

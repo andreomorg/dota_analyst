@@ -79,33 +79,6 @@ func (d DayNight) MarshalJSON() ([]byte, error) {
 	return json.Marshal([2]any{d.T, d.IsDay})
 }
 
-// CombatStats is [armor, magicResist, moveSpeed, damageMin, damageMax, strength, agility, intellect],
-// parallel to Sample. Missing properties are null; values are rounded to one decimal (magicResist in percent,
-// moveSpeed in map units/second). Armor, resistance and speed are replicated base values, not effective totals
-// with items/buffs. Damage uses m_iDamageMin/Max (includes the primary attribute, but full bonus damage is
-// unverified); attributes use the replicated Total properties, including bonuses.
-type CombatStats struct {
-	Armor, MagicResist, MoveSpeed, DamageMin, DamageMax, Strength, Agility, Intellect *float64
-}
-
-// CombatDetails extends stats without changing its order or meaning. Values are replicated components, not a HUD
-// reconstruction. The final reserved slot is null in v1. Regen is from ThinkRegen properties, not combat HEAL totals.
-type CombatDetails struct {
-	StrengthBase, AgilityBase, IntellectBase, DamageBaseMin, DamageBaseMax, DamageBonus *float64
-	BaseAttackTime, AttackRange, AttackCapability, HealthThinkRegen, ManaThinkRegen     *float64
-}
-
-func (s CombatDetails) MarshalJSON() ([]byte, error) {
-	return json.Marshal([12]*float64{s.StrengthBase, s.AgilityBase, s.IntellectBase, s.DamageBaseMin,
-		s.DamageBaseMax, s.DamageBonus, s.BaseAttackTime, s.AttackRange, s.AttackCapability,
-		s.HealthThinkRegen, s.ManaThinkRegen, nil})
-}
-
-// MarshalJSON writes the eight combat attributes without changing the Vitals tuple.
-func (s CombatStats) MarshalJSON() ([]byte, error) {
-	return json.Marshal([8]*float64{s.Armor, s.MagicResist, s.MoveSpeed, s.DamageMin, s.DamageMax, s.Strength, s.Agility, s.Intellect})
-}
-
 // MarshalJSON writes [health, maxHealth, mana, maxMana, visibleToEnemies, unitState, gold].
 func (v Vitals) MarshalJSON() ([]byte, error) {
 	return json.Marshal([7]*int{v.Health, v.MaxHealth, v.Mana, v.MaxMana, v.VisibleToEnemies, v.UnitState, v.Gold})
@@ -235,20 +208,6 @@ type AbilityLevel struct {
 // MarshalJSON writes [t, "name", level].
 func (a AbilityLevel) MarshalJSON() ([]byte, error) {
 	return json.Marshal([3]any{a.T, a.Name, a.Level})
-}
-
-// Orders is [moveX, moveY, moves, attacks, casts] since the preceding living hero sample.
-// The first sample includes orders from replay start; death resets the interval. Coordinates
-// are the last move-to-position destination, rounded world units, or both null if absent.
-// Counts are player-issued orders (also controlled units/items), not completed actions.
-type Orders struct {
-	MoveX, MoveY          *int
-	Moves, Attacks, Casts int
-}
-
-// MarshalJSON writes the five-element intent tuple.
-func (o Orders) MarshalJSON() ([]byte, error) {
-	return json.Marshal([5]any{o.MoveX, o.MoveY, o.Moves, o.Attacks, o.Casts})
 }
 
 // Debuff is [start, end, source, target, modifier, kind]. Times are game-clock seconds; end is the matching

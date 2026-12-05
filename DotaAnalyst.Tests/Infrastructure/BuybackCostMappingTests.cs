@@ -1,5 +1,5 @@
 using System.Text.Json;
-using DotaAnalyst.Infrastructure.Coaching;
+using DotaAnalyst.Infrastructure.ReplayParser;
 using DotaAnalyst.Infrastructure.ReplayParser;
 
 namespace DotaAnalyst.Tests.Infrastructure;
@@ -9,7 +9,7 @@ public class BuybackCostMappingTests
     private static ReplayParserMatchResponse Read(string buybacks) => JsonSerializer.Deserialize<ReplayParserMatchResponse>($$"""
         { "players":[{"player":0,"heroId":1,"team":"radiant"}],
           "vision":{"smokes":[]},"items":{"uses":[]},"abilities":{"uses":[]},"buybacks":{{buybacks}} }
-        """, CoachingJson.Options)!;
+        """, ReplayJson.Options)!;
 
     [Fact]
     public void RecordedAndLegacyCostsStayDistinct()

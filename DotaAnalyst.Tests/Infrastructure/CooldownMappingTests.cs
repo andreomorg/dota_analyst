@@ -1,5 +1,5 @@
 using System.Text.Json;
-using DotaAnalyst.Infrastructure.Coaching;
+using DotaAnalyst.Infrastructure.ReplayParser;
 using DotaAnalyst.Infrastructure.ReplayParser;
 
 namespace DotaAnalyst.Tests.Infrastructure;
@@ -15,7 +15,7 @@ public class CooldownMappingTests
               "vision":{"smokes":[]},
               "items":{"uses":[],"cooldowns":[{"player":0,"cooldowns":[[-69.8,"item_tpscroll",-69.8],[120,"item_tpscroll",220]]}]},
               "abilities":{"uses":[],"cooldowns":[{"player":0,"cooldowns":[[300,"antimage_blink",300]]}]} }
-            """, CoachingJson.Options)!;
+            """, ReplayJson.Options)!;
 
         var activity = ReplayParserMappings.ReadActivity(response)!;
 

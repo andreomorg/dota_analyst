@@ -18,7 +18,7 @@ type Collector interface {
 	// it (Clock to convert times, Players, Name). Nothing in the replay has been read yet.
 	Register(s *Session)
 	// Fill writes the collector's sections after the whole replay was read; the clock and the players are known.
-	// Collectors run in a fixed order; orders reads the sample seconds filled by players. An error makes the replay
+	// An error makes the replay
 	// unreadable (422): return one only for data that is wrong, not for data that is missing (leave that empty).
 	Fill(m *matchdata.Match) error
 }
@@ -37,8 +37,7 @@ func newCollectors() []Collector {
 		&itemsCollector{},              // items, abilities (collect_items.go, card 05)
 		&neutralItemsCollector{},       // chosen neutral crafts and sparse Madstone counters
 		&visionCollector{},             // vision, objectives (collect_vision.go, card 06)
-		waves,                          // timelines.waves (collect_waves.go, death-risk R12-B7)
-		&ordersCollector{},             // timelines.positions[].orders (after players)
+		waves,                          // timelines.waves (collect_waves.go)
 		&debuffsCollector{},
 		&buildingsCollector{},   // objectives.buildingHealth (after vision)
 		&neutralsCollector{},    // objectives.neutralCamps (fixed map spawners)

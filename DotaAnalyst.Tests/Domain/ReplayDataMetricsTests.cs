@@ -4,7 +4,7 @@ using DotaAnalyst.Domain.Replays;
 
 namespace DotaAnalyst.Tests.Domain;
 
-// The statistics that read replay data only the prediction models used before: fight initiation (hero hits), lane
+// Replay data statistics include: fight initiation (hero hits), lane
 // pressure (waves), day/night, smokes and farm (creep kills).
 public class ReplayDataMetricsTests
 {

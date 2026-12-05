@@ -3,7 +3,7 @@ using DotaAnalyst.Domain.Matches;
 namespace DotaAnalyst.Domain.Replays;
 
 // What each hero did during the match, read from the kept replay document (items.uses, abilities.uses, vision.smokes).
-// Like the positions, it is never saved with the analysis: only the prediction models' samples read it.
+// Like the positions, it is never saved with the analysis: replay-derived statistics read it.
 public sealed record ReplayActivity
 {
     public IReadOnlyList<EconomyObservation>? EconomyStates { get; init; }

@@ -340,14 +340,14 @@ public class ReplayParserClientTests
         Assert.Single(archive.Kept);
     }
 
-    // MatchJson plus the sections the prediction models read (20/10/2026): vitals next to the positions, waves, combat
+    // MatchJson plus the sections the replay analysis reads (20/10/2026): vitals next to the positions, waves, combat
     // buckets, inventory changes and cooldowns; 21/10/2026 also buffs, building health, off-lane creeps, lane creep
     // deaths, creep hits on heroes, neutral camps, economy, runes on the map, couriers and typed damage; and the neutral
     // crafts and Madstones (N2).
     internal static string ModelJson() => MatchJson()
         .Replace("\"positions\": [] }", """
-            "positions": [ { "player": 0, "samples": [[0, 0, 0]], "vitals": [[600, 600, 300, 300, 0, 0, 600]],
-              "stats": [[1, 25, 300, 50, 54, 20, 18, 15]] } ], "waves": [], "dayNight": [[0, true]], "offLaneCreeps": [],
+              "positions": [ { "player": 0, "samples": [[0, 0, 0]], "vitals": [[600, 600, 300, 300, 0, 0, 600]]
+              } ], "waves": [], "dayNight": [[0, true]], "offLaneCreeps": [],
               "creepHeroDamage": [[26, "middle", "radiant", 0, 1]],
               "couriers": [{ "id": "radiant:1", "team": "radiant", "samples": [[0, 1, -6841, -6841, false]] }], "madstones": [] }
             """)
@@ -368,31 +368,14 @@ public class ReplayParserClientTests
             """);
 
     [Fact]
-    public async Task ParseFresh_WithAKeptDocumentThatHasTheModelSections_ReadsItWithoutCallingTheParser()
-    {
-        var parser = new FakeParser(Problem(HttpStatusCode.InternalServerError));
-        var archive = new FakeArchive { Stored = ModelJson() };
-
-        var analysis = await CreateClient(parser, archive: archive).ParseFreshAsync(Match, ReplayUrl, CancellationToken.None);
-
-        Assert.Empty(parser.Requests);
-        Assert.Empty(archive.Kept);
-        Assert.False(analysis.IsOutdated);
-    }
-
-    [Fact]
-    public async Task Prefetch_AsksOnlyForTheDownload_UnlessTheKeptDocumentIsFresh()
+    public async Task Prefetch_AsksOnlyForTheDownload()
     {
         var parser = new FakeParser(Json(HttpStatusCode.OK, """{"cached": true, "bytes": 1}""", "application/json"));
-        var archive = new FakeArchive { Stored = MatchJson() }; // without the models' sections
+        var archive = new FakeArchive { Stored = MatchJson() };
 
         await CreateClient(parser, archive: archive).PrefetchAsync(Match, ReplayUrl, CancellationToken.None);
-        var fresh = new FakeParser(Problem(HttpStatusCode.InternalServerError));
-        await CreateClient(fresh, archive: new FakeArchive { Stored = ModelJson() }).PrefetchAsync(Match, ReplayUrl, CancellationToken.None);
-
         Assert.EndsWith("/v1/prefetch", Assert.Single(parser.Requests).Uri);
         Assert.Empty(archive.Kept);
-        Assert.Empty(fresh.Requests);
     }
 
     [Fact]
@@ -406,7 +389,7 @@ public class ReplayParserClientTests
     [Fact]
     public async Task ParseFresh_WithAnOlderKeptDocument_AsksTheParser_AndKeepsTheNewDocument()
     {
-        // Up to date for the analysis page (ParseAsync would use it), but without the models' sections.
+        // The analysis is still readable from the kept document, but this route explicitly requests a fresh parse.
         var archive = new FakeArchive { Stored = MatchJson() };
         var parser = new FakeParser(Json(HttpStatusCode.OK, ModelJson(), "application/json"));
 
@@ -425,44 +408,6 @@ public class ReplayParserClientTests
         await CreateClient(parser, archive: new FakeArchive { Stored = MatchJson() }).ParseAsync(Match, ReplayUrl, CancellationToken.None);
 
         Assert.Empty(parser.Requests);
-    }
-
-    public static TheoryData<string, string> WithoutAModelSection => new()
-    {
-        { "no vitals", ModelJson().Replace(", \"vitals\": [[600, 600, 300, 300, 0, 0, 600]]", "") },
-        { "no stats", System.Text.RegularExpressions.Regex.Replace(ModelJson(), ",\\s*\"stats\": \\[\\[[^\\]]*\\]\\]", "") },
-        { "no waves", ModelJson().Replace(", \"waves\": []", "") },
-        { "no day/night", ModelJson().Replace(", \"dayNight\": [[0, true]]", "") },
-        { "no buckets", ModelJson().Replace(
-            "\"buckets\": [{ \"player\": 0, \"toHeroes\": [], \"fromHeroes\": [], \"byType\": [], \"healing\": [] }],", "") },
-        { "no hero hits", ModelJson().Replace("\"heroHits\": [], ", "") },
-        { "no creep kills", ModelJson().Replace("\"creepKills\": [], ", "") },
-        { "no debuffs", ModelJson().Replace("\"debuffs\": [], ", "") },
-        { "no slots", ModelJson().Replace(", \"slots\": []", "") },
-        { "no item cooldowns", ModelJson().Replace(", \"slots\": [], \"cooldowns\": []", ", \"slots\": []") },
-        { "no ability cooldowns", ModelJson().Replace("\"cooldowns\": [], \"upgrades\"", "\"upgrades\"") },
-        { "no positions at all", System.Text.RegularExpressions.Regex.Replace(ModelJson(), "\"positions\": \\[.*?\\] \\} \\]", "\"positions\": []",
-            System.Text.RegularExpressions.RegexOptions.Singleline) },
-        { "no buffs", ModelJson().Replace("\"buffs\": [],", "") },
-        { "no building health", System.Text.RegularExpressions.Regex.Replace(ModelJson(), "\"buildingHealth\": \\[.*?\\]\\]\\s*\\}\\],", "",
-            System.Text.RegularExpressions.RegexOptions.Singleline) },
-        { "no off-lane creeps", ModelJson().Replace(", \"offLaneCreeps\": []", "") },
-        { "no lane creep deaths", ModelJson().Replace("\"laneCreepDeaths\": [[32.9, \"middle\", \"radiant\", \"hero\", 0, -847, -733]],", "") },
-        { "no economy", ModelJson().Replace("\"economy\": [[-90, 0, 0, 0, 600]],", "") },
-        { "no runes on the map", ModelJson().Replace("\"runesOnMap\": [[122, 7, -1640, 1112, 1]],", "") },
-        { "no typed damage", ModelJson().Replace("\"byType\": [], ", "") },
-        { "no neutral crafts", ModelJson().Replace(", \"neutralCrafts\": []", "") },
-        { "no Madstones", ModelJson().Replace(", \"madstones\": []", "") },
-    };
-
-    [Theory]
-    [MemberData(nameof(WithoutAModelSection))]
-    public void HasModelSections_NeedsEveryOne(string _, string document)
-    {
-        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-
-        Assert.True(ReplayParserMappings.HasModelSections(JsonSerializer.Deserialize<ReplayParserMatchResponse>(ModelJson(), options)!));
-        Assert.False(ReplayParserMappings.HasModelSections(JsonSerializer.Deserialize<ReplayParserMatchResponse>(document, options)!));
     }
 
     [Fact]
@@ -715,19 +660,6 @@ public class ReplayParserClientTests
 
         await Assert.ThrowsAsync<ReplayUnreadableException>(() => client.ParseAsync(Match, ReplayUrl, CancellationToken.None));
         Assert.Empty(archive.Kept);
-    }
-
-    [Fact]
-    public async Task ArchivedReplay_PreservesThePositionsUsedByTheSharedMapping()
-    {
-        var document = MatchJson().Replace("\"positions\": []", "\"positions\": [{ \"player\": 0, \"samples\": [[100, 10, 20]] }]");
-        var response = ArchivedReplaySource.Read(document, Match);
-        var mapped = response.ToMappedReplay(Match);
-        var archived = (await new ArchivedReplaySource(new FakeArchive { Stored = document }).FindAsync(Match, CancellationToken.None))!;
-
-        Assert.Equal(new PositionSample(100, 10, 20), Assert.Single(Assert.Single(mapped.Positions).Samples));
-        Assert.Equal(mapped.Positions.Single().Samples, archived.Positions.Single().Samples);
-        Assert.Equal(mapped.Analysis.Heatmaps!.Select(map => map.HeroId), archived.Analysis.Heatmaps!.Select(map => map.HeroId));
     }
 
     public static TheoryData<string> InvalidMatchIdentities() => new()

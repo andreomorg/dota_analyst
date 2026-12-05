@@ -26,7 +26,6 @@ internal sealed record ReplayParserMatchResponse(
     ReplayParserItems? Items,
     ReplayParserObjectives? Objectives,
     ReplayParserAbilities? Abilities,
-    // Read only for the prediction models' samples.
     IReadOnlyList<ReplayParserBuyback?>? Buybacks = null);
 
 // startedAt: Unix seconds of the horn (null when the replay does not say): picks the patch's map for the terrain metrics.
@@ -42,7 +41,7 @@ internal sealed record ReplayParserLaning(int? EndsAtSeconds, IReadOnlyList<Repl
 
 internal sealed record ReplayParserPlayerLane(int? Player, string? Lane);
 
-// waves (newer documents): per lane, [t, radiant, dire] creep fronts (x + y) every 2 s, for the prediction models only.
+// waves (newer documents): per lane, [t, radiant, dire] creep fronts (x + y) every 2 s, for match statistics.
 internal sealed record ReplayParserTimelines(
     IReadOnlyList<ReplayParserPlayerMinutes?>? PerMinute, IReadOnlyList<ReplayParserPlayerPositions?>? Positions,
     IReadOnlyList<ReplayParserLaneWaves?>? Waves = null, IReadOnlyList<JsonElement>? DayNight = null,
@@ -74,8 +73,7 @@ internal sealed record ReplayParserNeutralCamp(string? Id, int? X, int? Y, strin
 // (newer documents) is [health, maxHealth, mana, maxMana, visibility] for the sample with the same index.
 internal sealed record ReplayParserPlayerPositions(
     int? Player, IReadOnlyList<JsonElement>? Samples, IReadOnlyList<JsonElement>? Vitals = null,
-    IReadOnlyList<JsonElement>? Stats = null, IReadOnlyList<JsonElement>? Orders = null, IReadOnlyList<JsonElement>? Facing = null,
-    IReadOnlyList<JsonElement>? CombatDetails = null);
+    IReadOnlyList<JsonElement>? Facing = null);
 
 // One value per point: every minute of the game clock from 0:00, then the end of the match. Totals so far (gold
 // earned, last hits...), except net worth and level (the value at that moment).

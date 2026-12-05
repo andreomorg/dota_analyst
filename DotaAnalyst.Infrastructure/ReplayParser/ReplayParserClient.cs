@@ -48,24 +48,17 @@ public class ReplayParserClient(
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     public async Task<ReplayAnalysis> ParseAsync(MatchId matchId, Uri replayUrl, CancellationToken cancellationToken) =>
-        await FromKeptDocumentAsync(matchId, requireModelSections: false, cancellationToken)
+        await FromKeptDocumentAsync(matchId, cancellationToken)
         ?? await ParseWithTheParserAsync(matchId, replayUrl, cancellationToken);
 
-    // A kept document from before the prediction models' sections (vitals, waves...) is parsed again, so its document is
-    // replaced by one that has them; one that already has them is used as it is (running again downloads nothing).
+    // Explicit maintenance refresh always downloads and parses the replay again.
     public async Task<ReplayAnalysis> ParseFreshAsync(MatchId matchId, Uri replayUrl, CancellationToken cancellationToken) =>
-        await FromKeptDocumentAsync(matchId, requireModelSections: true, cancellationToken)
-        ?? await ParseWithTheParserAsync(matchId, replayUrl, cancellationToken);
+        await ParseWithTheParserAsync(matchId, replayUrl, cancellationToken);
 
     // POST /v1/prefetch: the parser only downloads the replay into its cache (PF-go). A fresh kept document needs no
     // download at all.
     public async Task PrefetchAsync(MatchId matchId, Uri replayUrl, CancellationToken cancellationToken)
     {
-        if (await FromKeptDocumentAsync(matchId, requireModelSections: true, cancellationToken) is not null)
-        {
-            return;
-        }
-
         await WithTheParserAsync(PrefetchPath, matchId, replayUrl, (_, _) => Task.FromResult(true), cancellationToken);
     }
 
@@ -114,8 +107,7 @@ public class ReplayParserClient(
     // A match whose whole document is already kept (the owner's machine) is read again from it, without downloading
     // and parsing the replay: what the API reads from a document grows (new statistics) while the document stays the
     // same. Only an up-to-date analysis is used; otherwise (an older document, unreadable) the parser is asked.
-    private async Task<ReplayAnalysis?> FromKeptDocumentAsync(
-        MatchId matchId, bool requireModelSections, CancellationToken cancellationToken)
+    private async Task<ReplayAnalysis?> FromKeptDocumentAsync(MatchId matchId, CancellationToken cancellationToken)
     {
         if (await archive.FindAsync(matchId, cancellationToken) is not { } document)
         {
@@ -124,12 +116,7 @@ public class ReplayParserClient(
 
         try
         {
-            var response = ArchivedReplaySource.Read(document, matchId);
-            if (requireModelSections && !ReplayParserMappings.HasModelSections(response))
-            {
-                return null;
-            }
-
+            var response = ReplayParserDocumentReader.Read(document, matchId);
             var analysis = response.ToReplayAnalysis(matchId);
             if (analysis is { IsOutdated: false })
             {
@@ -209,7 +196,7 @@ public class ReplayParserClient(
         try
         {
             var document = await response.Content.ReadAsStringAsync(cancellationToken);
-            var body = ArchivedReplaySource.Read(document, matchId);
+            var body = ReplayParserDocumentReader.Read(document, matchId);
             var analysis = body.ToReplayAnalysis(matchId);
 
             // Only a document that made a valid analysis is kept. Keeping it never fails the parse (the archive

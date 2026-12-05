@@ -21,13 +21,13 @@ public interface IReplayParser
     /// <exception cref="ReplayParserUnavailableException">The parser could not be reached, or something else answered.</exception>
     Task<ReplayAnalysis> ParseAsync(MatchId matchId, Uri replayUrl, CancellationToken cancellationToken);
 
-    // Like ParseAsync, but a kept document without the newest sections (what the prediction models read) does not count:
-    // the replay is parsed again. Same exceptions. By default, ParseAsync (parsers that keep no documents).
+    // Forces a fresh download and parse instead of reusing a kept document. Same exceptions. By default, ParseAsync
+    // (parsers that keep no documents).
     Task<ReplayAnalysis> ParseFreshAsync(MatchId matchId, Uri replayUrl, CancellationToken cancellationToken) =>
         ParseAsync(matchId, replayUrl, cancellationToken);
 
     // Downloads the replay ahead of a ParseFreshAsync, without parsing it (the parser keeps it in its cache), so a batch
-    // re-parse does not wait on Valve inside the parse slots. Nothing to do when the kept document is already fresh.
+    // re-parse does not wait on Valve inside the parse slots.
     // Same exceptions as ParseAsync. By default nothing (parsers without a cache).
     Task PrefetchAsync(MatchId matchId, Uri replayUrl, CancellationToken cancellationToken) => Task.CompletedTask;
 }

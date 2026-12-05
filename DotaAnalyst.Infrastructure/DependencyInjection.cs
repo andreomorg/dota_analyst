@@ -4,7 +4,6 @@ using DotaAnalyst.Domain.Players;
 using DotaAnalyst.Infrastructure.Baseline;
 using DotaAnalyst.Infrastructure.Caching;
 using DotaAnalyst.Infrastructure.Catalogs;
-using DotaAnalyst.Infrastructure.Coaching;
 using DotaAnalyst.Infrastructure.GameData;
 using DotaAnalyst.Infrastructure.OpenDota;
 using DotaAnalyst.Infrastructure.Persistence;
@@ -40,10 +39,6 @@ public static class DependencyInjection
         var parsesReplays = AddReplayParsing(services, configuration, hasDatabase);
         AddBaselineCollector(services, configuration, hasDatabase && parsesReplays);
         AddGameData(services, configuration, hasDatabase);
-        services.AddCoachMl(configuration);
-        // Kept replays for the prediction models' samples (empty without kept documents: AddCoachMl registers the fallback).
-        services.AddScoped<IArchivedReplaySource, ArchivedReplaySource>();
-        services.AddScoped<IReplayDocumentReader, ArchivedReplaySource>();
         services.AddScoped<IHeroProfileStore, HeroProfileCatalogReader>();
         services.AddScoped<HeroProfileCatalogWriter>();
 
@@ -115,7 +110,7 @@ public static class DependencyInjection
                 var options = serviceProvider.GetRequiredService<IOptions<ReplayParserOptions>>().Value;
                 client.BaseAddress = options.BaseUrl;
                 client.Timeout = options.Timeout;
-                // The whole match is ~1.8 MB for 30 min (4.3 MB for a long one) since the prediction models' sections;
+                // The whole match can be several megabytes for a long one; the parser itself refuses answers over 16 MB.
                 // the parser itself refuses answers over 16 MB.
                 client.MaxResponseContentBufferSize = 16 * 1024 * 1024;
             })

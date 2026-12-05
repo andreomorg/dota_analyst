@@ -1,11 +1,11 @@
 using System.Text.Json;
 using DotaAnalyst.Domain.Matches;
-using DotaAnalyst.Infrastructure.Coaching;
+using DotaAnalyst.Infrastructure.ReplayParser;
 using DotaAnalyst.Infrastructure.ReplayParser;
 
 namespace DotaAnalyst.Tests.Infrastructure;
 
-// The parts of the kept document only the prediction models read: vitals next to the positions, and the activity.
+// The parts of the kept document only the replay analysis reads: vitals next to the positions, and the activity.
 public class ReplayParserVitalsAndActivityTests
 {
     private const string Players = """
@@ -391,5 +391,5 @@ public class ReplayParserVitalsAndActivityTests
 
     private static ReplayParserMatchResponse Read(string sections) =>
         JsonSerializer.Deserialize<ReplayParserMatchResponse>($$"""{ "schemaVersion": 1, {{Players}}, {{sections}} }""",
-            CoachingJson.Options)!;
+            ReplayJson.Options)!;
 }

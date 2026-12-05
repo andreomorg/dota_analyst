@@ -8,7 +8,7 @@ using DotaAnalyst.Domain.Stats;
 
 namespace DotaAnalyst.Infrastructure.ReplayParser;
 
-// uses: every item activated, same shape as the purchases (read only for the prediction models' samples).
+// uses: every item activated, same shape as the purchases.
 internal sealed record ReplayParserItems(
     IReadOnlyList<ReplayParserPlayerItems?>? Purchases, IReadOnlyList<ReplayParserPlayerItems?>? Uses = null,
     IReadOnlyList<ReplayParserPlayerSlots?>? Slots = null, IReadOnlyList<ReplayParserPlayerCooldowns?>? Cooldowns = null,
@@ -18,7 +18,7 @@ internal sealed record ReplayParserItems(
 // One player's purchases as [t, "item_name"] tuples (JSON arrays, read one by one in the mapping).
 internal sealed record ReplayParserPlayerItems(int? Player, IReadOnlyList<JsonElement>? Items);
 
-// uses: one entry per player with every cast as [t, "ability_name"] (read only for the prediction models' samples).
+// uses: one entry per player with every cast as [t, "ability_name"].
 internal sealed record ReplayParserAbilities(
     IReadOnlyList<ReplayParserPlayerAbilityLevels?>? Upgrades, IReadOnlyList<ReplayParserPlayerAbilities?>? Uses = null,
     IReadOnlyList<ReplayParserPlayerCooldowns?>? Cooldowns = null,

@@ -6,7 +6,7 @@ Generate IDs from the LOCAL database, from the repository root:
 Set MAINTENANCE_ENABLED=true and MAINTENANCE_API_KEY (at least 16 characters), then:
     docker compose run --rm refresh
 MATCH_IDS: UTF-8 text file, one positive match ID per line. LOG: resumable output.
-MAINTENANCE_API_KEY takes precedence; COACH_ML_API_KEY is accepted as fallback.
+The maintenance key authorizes requests to the local API.
 """
 import json
 import os
@@ -18,7 +18,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 API = os.environ.get('API_URL', 'http://api:8080/').rstrip('/') + '/'
-KEY = os.environ.get('MAINTENANCE_API_KEY') or os.environ.get('COACH_ML_API_KEY', '')
+KEY = os.environ.get('MAINTENANCE_API_KEY', '')
 MATCH_IDS = os.environ.get('MATCH_IDS', '/work/replay-refresh/match-ids.txt')
 LOG = os.environ.get('LOG', '/work/replay-refresh/refresh-log.jsonl')
 FINAL = {'refreshed', 'noReplay', 'expired', 'failed'}
@@ -60,7 +60,7 @@ def refresh(match_id, action='refresh'):
 
 def main():
     if not KEY.strip():
-        raise ValueError('Set MAINTENANCE_API_KEY (or COACH_ML_API_KEY).')
+        raise ValueError('Set MAINTENANCE_API_KEY.')
     if WORKERS < 1 or PREFETCH_WORKERS < 0 or PREFETCH_AHEAD < 1:
         raise ValueError('Invalid worker or prefetch limits.')
     ids = set()

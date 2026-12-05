@@ -136,23 +136,6 @@ func (c *playersCollector) samplePositions(second int) {
 			UnitState:        lowMask(hero, "m_nUnitState64"),
 			Gold:             c.gold(player.Index),
 		})
-		// Inspected 9034320024 at ticks 18000 and 36000: Total attributes include bonuses, while armor,
-		// resistance and speed remain base values. No effective-total properties matched the inspection filter.
-		attribute := func(name string) *float64 {
-			value, ok := number(hero, name)
-			if !ok {
-				return nil
-			}
-			rounded := math.Round(value*10) / 10
-			return &rounded
-		}
-		c.positions[i].Stats = append(c.positions[i].Stats, matchdata.CombatStats{
-			Armor: attribute("m_flPhysicalArmorValue"), MagicResist: attribute("m_flMagicalResistanceValue"),
-			MoveSpeed: attribute("m_iMoveSpeed"), DamageMin: attribute("m_iDamageMin"), DamageMax: attribute("m_iDamageMax"),
-			Strength: attribute("m_flStrengthTotal"), Agility: attribute("m_flAgilityTotal"), Intellect: attribute("m_flIntellectTotal"),
-		})
-		c.positions[i].CombatDetails = append(c.positions[i].CombatDetails,
-			readHeroCombatDetails(func(name string) (float64, bool) { return number(hero, name) }))
 	}
 }
 

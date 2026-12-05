@@ -8,9 +8,8 @@ using DotaAnalyst.Domain.Stats;
 
 namespace DotaAnalyst.Infrastructure.ReplayParser;
 
-// buckets (newer documents): the hero damage of perMinute every 2 s, sparse, for the prediction models' samples only.
+// buckets (newer documents): the hero damage of perMinute every 2 s, sparse.
 // heroHits ([t, attacker, target, amount] per 2 s) and creepKills ([t, player, kind, x, y]): newer documents, for the
-// prediction models only.
 internal sealed record ReplayParserCombat(
     IReadOnlyList<ReplayParserDamage?>? Damage, IReadOnlyList<ReplayParserCombatMinutes?>? PerMinute,
     IReadOnlyList<ReplayParserCombatBuckets?>? Buckets = null, IReadOnlyList<JsonElement>? HeroHits = null,

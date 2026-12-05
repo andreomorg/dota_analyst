@@ -394,12 +394,6 @@ type PlayerPositions struct {
 	// (always the same length as Samples). Added later: older documents have no "vitals" and readers must
 	// treat it as unknown.
 	Vitals List[Vitals] `json:"vitals"`
-	// Stats is parallel to Samples, with nullable combat attributes. Older documents have no "stats".
-	Stats List[CombatStats] `json:"stats"`
-	// CombatDetails is a nullable component tuple per sample, not effective HUD totals. Older documents omit it.
-	CombatDetails List[CombatDetails] `json:"combatDetails,omitempty"`
-	// Orders is parallel to Samples; omitted when order messages are absent (unknown).
-	Orders List[Orders] `json:"orders,omitempty"`
 }
 
 // ----- kills, buybacks and combat (card 04) -----

@@ -85,9 +85,6 @@ func checkPlayersSections(t *testing.T, match matchdata.Match) {
 
 		positions := match.Timelines.Positions[i]
 		samples := positions.Samples
-		if len(positions.Stats) != len(samples) {
-			t.Errorf("player %d: %d stats for %d samples", i, len(positions.Stats), len(samples))
-		}
 		// Dead time leaves gaps; nobody is dead for more than 40% of a match.
 		if positions.Player != i || len(samples) > int(duration)/2+1 || len(samples) < int(0.6*duration/2) {
 			t.Errorf("player %d: %d positions in %.0f s", i, len(samples), duration)

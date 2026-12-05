@@ -15,31 +15,21 @@ public sealed class MaintenanceApiTests
     [Theory]
     [InlineData("replays/0/refresh", true)]
     [InlineData("replays/0/prefetch", true)]
-    [InlineData("replay-facts/0", false)]
-    [InlineData("gold-facts/0", false)]
     public async Task SwitchesAndKeysAreIndependent(string route, bool post)
     {
         const string maintenanceKey = "maintenance-test-key";
-        const string coachKey = "coach-test-machine-key";
-        foreach (var (maintenance, coach, key, expected) in new[]
+        foreach (var (maintenance, key, expected) in new[]
         {
-            (false, false, maintenanceKey, HttpStatusCode.NotFound),
-            (true, false, "", HttpStatusCode.Unauthorized),
-            (true, false, coachKey, HttpStatusCode.Unauthorized),
-            (false, true, maintenanceKey, HttpStatusCode.Unauthorized),
-            (true, false, maintenanceKey, HttpStatusCode.BadRequest),
-            (false, true, coachKey, HttpStatusCode.BadRequest),
-            (true, true, maintenanceKey, HttpStatusCode.BadRequest),
-            (true, true, coachKey, HttpStatusCode.BadRequest),
+            (false, maintenanceKey, HttpStatusCode.NotFound),
+            (true, "", HttpStatusCode.Unauthorized),
+            (true, "other-invalid-key", HttpStatusCode.Unauthorized),
+            (true, maintenanceKey, HttpStatusCode.BadRequest),
         })
         {
             using var factory = new ApiFactory(new Dictionary<string, string?>
             {
                 ["Maintenance:Enabled"] = maintenance.ToString(),
                 ["Maintenance:ApiKey"] = maintenanceKey,
-                ["CoachMl:Enabled"] = coach.ToString(),
-                ["CoachMl:ApiKey"] = coachKey,
-                ["CoachMl:BaseUrl"] = "http://coach.invalid/",
             });
             using var isolated = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
                 IsolateKeys(services)));

@@ -23,8 +23,8 @@ public enum RefreshReplayResult
     Prefetched,
 }
 
-// Use case of the local re-parse (internal route, the owner's machine): parse a match's replay again so its kept
-// document gets the newest sections the prediction models read. Unlike ParseReplayHandler, a failure saves nothing: an
+// Use case of the local re-parse (internal route, the owner's machine): parse a match's replay again. Unlike
+// ParseReplayHandler, a failure saves nothing: an
 // analysis that works today is never replaced by "expired" or "failed" because its replay is gone.
 public sealed class RefreshReplayHandler(
     IReplayParser replayParser,

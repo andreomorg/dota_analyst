@@ -1,7 +1,6 @@
 # DotaAnalyst
 
 [![CI](https://github.com/andreomorg/dota_analyst/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/andreomorg/dota_analyst/actions/workflows/ci.yml)
-[![Coach ML](https://github.com/andreomorg/dota_analyst/actions/workflows/coach-ml.yml/badge.svg?branch=main)](https://github.com/andreomorg/dota_analyst/actions/workflows/coach-ml.yml)
 
 Analisador de partidas de Dota 2. Entre com a sua conta Steam — ou digite qualquer account ID do Dota — e veja as suas partidas recentes e uma análise de cada uma: como foi a rota, onde você morreu, como andou a economia, as lutas, a build e o que dá para melhorar. Os dados vêm do [OpenDota](https://www.opendota.com) e do próprio **replay** da partida, que o projeto baixa e lê por conta própria.
 
@@ -135,20 +134,6 @@ flowchart LR
     Percentiles --> Published["Publicado no banco<br/>local e na nuvem"]
 ```
 
-### Modelos de previsão e coach (Python)
-
-Uma frente experimental, que ainda não aparece no site. A partir dos replays guardados, o projeto descreve cada herói a cada momento só com o que tinha acontecido até ali — posição, vida, ondas, torres, quem está por perto, o que cada inimigo pode fazer, o que o time enxerga — e treina modelos que aprendem com o próprio replay: "este herói morreu nos 15 segundos seguintes?" e "para onde ele foi?". Um coach com modelo de linguagem está em teste à parte. As dicas do site continuam vindo das regras atuais.
-
-```mermaid
-flowchart LR
-    Documents["Replays guardados"] --> Moments["Cada herói, a cada momento<br/>só com o que já tinha acontecido"]
-    Moments --> Examples["Exemplos com a resposta do replay<br/>morreu logo? para onde foi?"]
-    Examples --> Models["Modelos de previsão"]
-    Models --> Evaluation["Avaliação em partidas<br/>que o modelo não viu"]
-```
-
-Detalhes do fluxo de dados, treino e avaliação: [coach-ml/README.md](coach-ml/README.md).
-
 ### Login com a Steam
 
 O login usa a página oficial da Steam (senha ou QR code no app). O site nunca vê a senha: a Steam só confirma qual é a conta, e o site guarda um cookie de sessão.
@@ -185,19 +170,18 @@ Serviços opcionais, ligados por perfil (`COMPOSE_PROFILES` no `.env`, ex. `tunn
 
 - **`collector`** — o coletor da base de comparação.
 - **`tunnel`** — deixa a produção usar o leitor de replays desta máquina.
-- **`coach-ml`** — o serviço Python do coach (experimental).
 
 As variáveis de cada perfil estão comentadas no `.env.example`.
 
 ### Para desenvolver
 
-Precisa do .NET 10 SDK, Node.js 24 e Docker (para o banco); Go para mexer no leitor de replays e Python 3.11+ para o coach.
+Precisa do .NET 10 SDK, Node.js 24 e Docker (para o banco); Go para mexer no leitor de replays.
 
 1. `docker compose up -d db`
 2. Uma vez: `dotnet user-secrets set "ConnectionStrings:Database" "Host=localhost;Port=5432;Database=dotaanalyst;Username=dotaanalyst;Password=<POSTGRES_PASSWORD>" --project DotaAnalyst.Server`
 3. VS Code: F5 → **"API + React"**. Visual Studio: abra `DotaAnalyst.slnx` e F5.
 
-O site abre em https://localhost:59438. Testes: `dotnet test DotaAnalyst.Tests` (raiz), `go test ./...` (`replay-parser/`), `npm run lint` e `npm run build` (`dotaanalyst.client/`), `python -B -m unittest discover -s coach-ml/tests` (raiz).
+O site abre em https://localhost:59438. Verificações: `dotnet test DotaAnalyst.Tests` (raiz), `go test ./...` (`replay-parser/`), `npm run lint` e `npm run build` (`dotaanalyst.client/`).
 
 ## Estrutura
 
@@ -210,10 +194,9 @@ O site abre em https://localhost:59438. Testes: `dotnet test DotaAnalyst.Tests` 
 | `DotaAnalyst.Infrastructure/` | OpenDota, Steam, banco, leitor de replays, coletor |
 | `DotaAnalyst.Tests/` | Testes da API |
 | `replay-parser/` | Leitor de replays (Go) |
-| `coach-ml/` | Modelos de previsão e coach (Python) |
 | `docs/diagrams/` | Índice dos diagramas deste README |
 
-Regras de arquitetura e detalhes técnicos: [`CLAUDE.md`](CLAUDE.md), [`replay-parser/CLAUDE.md`](replay-parser/CLAUDE.md) e [`coach-ml/README.md`](coach-ml/README.md).
+Regras de arquitetura e detalhes técnicos: [`CLAUDE.md`](CLAUDE.md) e [`replay-parser/CLAUDE.md`](replay-parser/CLAUDE.md).
 
 ## Dados e créditos
 

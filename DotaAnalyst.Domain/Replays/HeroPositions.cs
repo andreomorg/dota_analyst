@@ -4,33 +4,7 @@ namespace DotaAnalyst.Domain.Replays;
 // its health and mana at that moment when the replay document has them (newer documents only). Facing: the hero's yaw in
 // degrees (0 = towards +x, counterclockwise, like the game's angles), null when unknown.
 public readonly record struct PositionSample(
-    int Seconds, int X, int Y, HeroVitals? Vitals = null, HeroCombatStats? Stats = null, HeroOrders? Orders = null,
-    int? Facing = null, HeroCombatDetails? CombatDetails = null);
-
-// Replicated components, not reconstructed effective HUD totals. Think regen is not the combat-log HEAL sum.
-public sealed record HeroCombatDetails(double? StrengthBase, double? AgilityBase, double? IntellectBase,
-    double? DamageBaseMin, double? DamageBaseMax, double? DamageBonus, double? BaseAttackTime,
-    double? AttackRange, int? AttackCapability, double? HealthThinkRegen, double? ManaThinkRegen);
-
-// The orders the player issued since the hero's previous sample (newer documents): how many move, attack and cast
-// orders (for the hero and the units it controls; issued, not necessarily done) and where the last "move to position"
-// pointed (null: none). It is the player's intent, which the position alone does not say.
-public sealed record HeroOrders(int? MoveX, int? MoveY, int Moves, int Attacks, int Casts);
-
-// A hero's combat attributes at one position sample (newer documents); each null when the replay lacks it. Armor, magic
-// resistance (percent) and move speed are the replicated base values, without items and buffs (checked on a replay:
-// armor 0 for a hero with 94 agility); damage and the three attributes include bonuses.
-public sealed record HeroCombatStats(
-    double? Armor, double? MagicResistance, int? MoveSpeed, int? DamageMin, int? DamageMax, double? Strength,
-    double? Agility, double? Intellect)
-{
-    // Each point of agility gives about 1/6 armor: added to the base armor (still without items or buffs).
-    private const double ArmorPerAgility = 1.0 / 6;
-
-    public double? EstimatedArmor => Armor is { } armor && Agility is { } agility ? armor + agility * ArmorPerAgility : null;
-
-    public double? AverageDamage => DamageMin is { } min && DamageMax is { } max ? (min + max) / 2.0 : null;
-}
+    int Seconds, int X, int Y, HeroVitals? Vitals = null, int? Facing = null);
 
 // A hero's state at one position sample; each null when the replay did not have it. VisibleToEnemies: the enemy team saw
 // the hero (the game's own fog of war). UnitStateMask: the game's unit states (DOTA modifier states, one bit each). Gold:

@@ -46,7 +46,6 @@ func TestSectionsJSON(t *testing.T) {
 	inflictor, blink := "undying_decay", "item_blink"
 	health, maxHealth, mana, maxMana := 640, 700, 250, 291
 	removed := Seconds(336.54)
-	armor, resistance, speed, damageMin, damageMax, strength, agility, intellect := 2.5, 25.0, 315.0, 70.0, 74.0, 31.0, 48.0, 23.5
 	tests := []struct {
 		name  string
 		value any
@@ -77,16 +76,12 @@ func TestSectionsJSON(t *testing.T) {
 				`"deaths":[],"assists":[],"heroDamage":[]}`},
 		{"positions as [t, x, y]",
 			PlayerPositions{Player: 1, Samples: List[Sample]{{0, -6700, -6700}, {2, -6520, -6480}}},
-			`{"player":1,"samples":[[0,-6700,-6700],[2,-6520,-6480]],"vitals":[],"stats":[]}`},
+			`{"player":1,"samples":[[0,-6700,-6700],[2,-6520,-6480]],"vitals":[]}`},
 		{"vitals as [health, maxHealth, mana, maxMana, visibleToEnemies, unitState, gold], missing ones null",
 			PlayerPositions{Player: 1, Samples: List[Sample]{{0, -6700, -6700}},
 				Vitals: List[Vitals]{{Health: &health, MaxHealth: &maxHealth, Mana: &mana, MaxMana: &maxMana, Gold: &maxMana}}},
-			`{"player":1,"samples":[[0,-6700,-6700]],"vitals":[[640,700,250,291,null,null,291]],"stats":[]}`},
+			`{"player":1,"samples":[[0,-6700,-6700]],"vitals":[[640,700,250,291,null,null,291]]}`},
 		{"day/night tuples", List[DayNight]{{T: 0, IsDay: true}, {T: 300, IsDay: false}}, `[[0,true],[300,false]]`},
-		{"combat stats tuples, missing properties null", List[CombatStats]{
-			{Armor: &armor, MagicResist: &resistance, MoveSpeed: &speed, DamageMin: &damageMin, DamageMax: &damageMax,
-				Strength: &strength, Agility: &agility, Intellect: &intellect}, {}},
-			`[[2.5,25,315,70,74,31,48,23.5],[null,null,null,null,null,null,null,null]]`},
 		{"kill",
 			Kill{T: 115.66, Victim: 3, Killer: &killer, KillerUnit: "npc_dota_hero_undying", Inflictor: &inflictor,
 				Assists: List[int]{6}, X: -1830, Y: 1500},

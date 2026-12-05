@@ -14,7 +14,7 @@ import (
 	"github.com/andreomorg/dota_analyst/replay-parser/internal/matchdata"
 )
 
-// maxMatchResponseBytes caps the POST /v1/match answer (uncompressed). With the prediction models' sections (21/10/2026)
+// maxMatchResponseBytes caps the POST /v1/match answer (uncompressed). With the detailed replay sections
 // a 30-minute match is ~1.8 MB and a long one went past 4.3 MB (gzip ~4x smaller through the tunnel), so the cap is
 // 16 MB: anything near it still means a collector went wrong (event-by-event data, a loop) and is refused.
 const maxMatchResponseBytes = 16 << 20

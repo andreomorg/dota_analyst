@@ -86,7 +86,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The Go version comes from go.mod ("go 1.27.3"), the same one the Dockerfile builds with.
+      # The Go version comes from go.mod, the same one the Dockerfile builds with.
       - uses: actions/setup-go@v7
         with:
           go-version-file: replay-parser/go.mod

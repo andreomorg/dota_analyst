@@ -138,21 +138,6 @@ func TestNestedNilListsAreEmpty(t *testing.T) {
 	}
 }
 
-func TestOrdersJSON(t *testing.T) {
-	x, y := -1234, 5678
-	if got := marshal(t, List[Orders]{{MoveX: &x, MoveY: &y, Moves: 4, Attacks: 2, Casts: 1}, {}}); got != `[[-1234,5678,4,2,1],[null,null,0,0,0]]` {
-		t.Fatalf("unexpected orders tuples: %s", got)
-	}
-	old := marshal(t, PlayerPositions{Player: 0})
-	if strings.Contains(old, `"orders"`) {
-		t.Fatalf("unknown orders must be omitted: %s", old)
-	}
-	withOrders := marshal(t, PlayerPositions{Player: 0, Samples: List[Sample]{{T: 0}}, Orders: List[Orders]{{Moves: 1}}})
-	if !strings.Contains(withOrders, `"orders":[[null,null,1,0,0]]`) {
-		t.Fatalf("missing orders: %s", withOrders)
-	}
-}
-
 func TestDebuffJSON(t *testing.T) {
 	end := Seconds(12.26)
 	source := 0

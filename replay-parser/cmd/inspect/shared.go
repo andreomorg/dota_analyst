@@ -70,16 +70,5 @@ func number(e *manta.Entity, name string) float64 {
 		return math.NaN()
 	}
 }
-func gameClock(parser *manta.Parser, rules *manta.Entity) (float64, bool) {
-	gameStart := number(rules, "m_pGameRules.m_flGameStartTime")
-	if gameStart <= 0 {
-		return 0, false
-	}
-	if paused, _ := rules.GetBool("m_pGameRules.m_bGamePaused"); paused {
-		return 0, false
-	}
-	pausedTicks := number(rules, "m_pGameRules.m_nTotalPausedTicks")
-	return float64(parser.NetTick)/ticksPerSecond - gameStart - pausedTicks/ticksPerSecond, true
-}
 
 var classIndex = map[string]int32{}
